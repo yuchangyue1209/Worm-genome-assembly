@@ -1,6 +1,6 @@
 # Comparative genomics analysis status
 
-Updated 24 November 2026, America/Chicago. This is a record of supplied server
+Updated 4 December 2026, America/Chicago. This is a record of supplied server
 results and locally inspected files, not a new server audit. Code available,
 output present, and analysis validated are different states. The local update
 does not submit jobs, replace releases, or modify previous result directories.
@@ -23,7 +23,9 @@ does not submit jobs, replace releases, or modify previous result directories.
 | Eight-species CAFE5 screening | Gamma-k3 fits v2/v3/v4 reported with near-identical likelihoods | Treat calibration, annotation and family definitions as screening limitations |
 | Figure 2 | User supplied completed all-change tree/pie figure | Counts are not significance-filtered; current server figure hashes not retrieved |
 | Four CAFE priority families | Initial annotations/copy counts available; script 31 format fix available | Successful post-fix per-protein review and RNA/repeat/gene-tree validation not yet reported |
-| SignalP / DeepTMHMM2 / secretome / MEROPS | Workflow scripts available; eleven-species completion not established in this record | Inventory existing outputs before any rerun |
+| SignalP / DeepTMHMM2 / secretome / MEROPS | Uniform eleven-species run completed; unique-ID/category counts audited | See SECRETOME_UNIFORM11.md; promotion not reported |
+| Focal genome species identity | Mito ND1 99.5% to Heins 2024 Alaskan sculpin lineage, 89% to S. cotti (C. gobio) | Settle organism name before NCBI; run script 39 for ND1 tree |
+| CAFE loss TBLASTN validation | Script 38 completed 4 Dec 2026; 13/186 ancestral losses undetected in both genomes | Build Table S5; copy script 38 into repo |
 | dN/dS / branch-site / family trees / microsynteny | No completed analysis documented here | Define validated inputs; reference-guided scaffold order is not independent synteny evidence |
 
 ## Selected inputs and version boundaries
@@ -178,9 +180,10 @@ among 28,993 proteins. eggNOG completed with 21,019 non-comment annotation
 rows; that row count is not a cross-species uniform-coverage assessment.
 The documented 29,231 gene/mRNA models include 238 untranslated models.
 
-All-eleven functional coverage, SignalP, DeepTMHMM2, integrated secretome,
-MEROPS, dN/dS, branch-site selection and family-tree completion need actual
-output evidence. Scripts or old subset results do not establish completion
+All-eleven SignalP, DeepTMHMM2, integrated secretome and MEROPS completion
+is now supported by reported server output; see SECRETOME_UNIFORM11.md.
+All-eleven functional coverage, dN/dS, branch-site selection and family-tree
+completion still need actual output evidence. Scripts or old subset results do not establish completion
 for the current eleven-species inputs. No new searches were launched here.
 
 ## CAFE5 screening and Figure 2
@@ -316,3 +319,57 @@ existing runs. The OrthoFinder entry point accepts S_cotti already in the
 configured eleven-species set and verifies the selected baseline SHA256.
 All 66 synthetic/local regression tests passed; no biological analysis was
 rerun and no server inputs, results or completion records were changed.
+
+## Focal genome species identity (4 December 2026)
+
+The genome labelled `S_cotti` was collected from a prickly sculpin
+(*Cottus asper*) in British Columbia. BLASTN of the release mitochondrial
+contig (`Scotti_mitochondrial.fa`) against reference ND1 sequences:
+
+| Reference | Identity |
+|---|---|
+| Heins et al. 2024 sculpin-derived worms, Alaska (OR902521–OR902573, n = 53) | mean 99.54% (98.99–100%) |
+| *S. cotti*, host *Cottus gobio* (KT326911/KT326912; unpublished, MPI Plön, no locality) | 89.05–89.20% over 685 bp |
+| *S. solidus* / *S. pungitii* mitogenomes (AP017669, MW602516/17/21) | 82–87% (whole-mitogenome HSPs) |
+
+The sample therefore belongs to the North American sculpin lineage of
+Heins et al. 2024 (Parasitology 151:626–633; doi:10.1017/S0031182024000593),
+which those authors left unnamed, and is ~11% divergent at ND1 from the only
+GenBank *S. cotti* sequences. It extends that lineage to a third *Cottus*
+host and to British Columbia. Calling it *S. cotti* is not supported; the
+organism name must be settled before NCBI submission. Comparative results are
+unaffected apart from labels. Repository file and species IDs (`S_cotti`) are
+kept unchanged for provenance until the name is decided.
+
+`scripts/39_species_identity_nd1.sh` reproduces the BLAST checks and builds an
+ND1 ML tree (MAFFT, trimAl -gt 0.8, IQ-TREE MFP with UFBoot/SH-aLRT) plus group
+p-distances. Server environment: `conda activate phylo`. Interactive commands
+were run on 4 Dec 2026 in `08_species_id/`; the scripted tree run is pending.
+
+## CAFE family-loss TBLASTN validation (4 December 2026)
+
+`38_validate_family_losses_tblastn_v1.py` (server copy; not yet in this
+repository) completed. Output:
+`07_gene_family/family_loss_validation_v1/family_loss_validation.tsv`.
+Families with zero copies on each branch were searched against both genomes.
+
+| Branch | Tested | not_detected | partial | possible_paralog | present_other_OG | present_unannotated |
+|---|---:|---:|---:|---:|---:|---:|
+| ancestor (per genome, 2 × 186) | 372 | 36 | 24 | 66 | 124 | 122 |
+| S_solidus | 180 | 46 | 6 | 26 | 16 | 86 |
+| S_cotti | 560 | 8 | 23 | 26 | 15 | 488 |
+
+Only 13/186 ancestral-branch losses lack detectable sequence in both genomes.
+Homologous sequence was found for 134/180 (74.4%) S_solidus and 552/560
+(98.6%) S_cotti "losses", mostly at loci without gene models. The S_cotti
+contraction count (−611) is therefore dominated by annotation incompleteness
+and must not be interpreted as more gene loss than S_solidus. Category
+definitions must be taken from script 38 before writing Methods.
+
+## Secretome update (2026-12-07)
+
+The uniform11 stage completed and MEROPS has no duplicate species/protein IDs
+or category overlaps. S_proliferum has 207 classified plus one unclassified
+hit (208 unique). See [SECRETOME_UNIFORM11.md](SECRETOME_UNIFORM11.md).
+Local runner now exports explicit Classified_total and All_MEROPS_hits
+columns; server completed outputs and promotion status remain unchanged.

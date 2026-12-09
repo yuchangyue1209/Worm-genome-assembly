@@ -1,6 +1,6 @@
 # cotti workflow after mitochondrial assembly
 
-Organized from 2026-10-28; release status synchronized on 2026-11-20.
+Organized from 2026-10-28; release status synchronized on 2026-11-20; ncRNA Methods documentation updated on 2026-12-03.
 **The selected 9,234-gene / 11,464-isoform baseline is now published.** See
 [release v1.0](../release_v1.0.md) and [ncRNA/publication details](ncrna_and_release.md).
 
@@ -82,6 +82,7 @@ Resume requires matching configuration: retain the two-million-pair chunk size r
 |17_nuclear_bam.sh|Completed mt exclusion; 412 nuclear references and ptg000291l retained|
 |18_braker3_etp_corrected.sh|Completed historical retry2 launch; do not rerun|
 |18a_braker_initial_setup.sh|Historical initial configuration/protein copy; already done, do not repeat|
+|18b_braker3_check_completed.sh|Read-only completion and raw-count check for the successful retry2 run|
 
 The earlier command included sjdbOverhang during annotation-free indexing and failed. Script 15 records the corrected successful method. RNA mapping uses the unmasked nuclear-plus-mt reference; BRAKER uses only the softmasked nuclear FASTA and nuclear BAM.
 The BRAKER dependency check initially failed because its selected Python could not import Bio. The active BRAKER environment itself has Biopython 1.88. PATH shadowing by stringtie_env is the leading explanation; the corrected launch prioritizes braker3_annotation/bin and checks Bio after setting PATH. Retry2 subsequently completed successfully; see current_status.md.
@@ -149,3 +150,23 @@ The shared package was published successfully on 20 November 2026. The
 9,202-record sensitivity set is provenance only. Do not rerun completed
 builders against their existing directories. See the record for source paths,
 the `--breakdown` tRNA correction and mitochondrial `gene`/`ncRNA_gene` check.
+
+## ncRNA Methods update (2026-12-03)
+
+See [filtering interpretation](ncrna_and_release.md#filtering-interpretation-and-methods-update-2026-12-03)
+and [Methods text](Methods_ncRNA.txt). The existing builders retain their original
+selection rules. The new `scripts/ncrna/collect_scotti_ncrna_methods.py` reads completed
+outputs to recover category counts and historical version evidence.
+
+On the server, after copying the new collector into this script directory:
+
+```bash
+python3 scripts/ncrna/collect_scotti_ncrna_methods.py \
+  --root /work/cyu/annotation/scotti-annotation \
+  --out /work/cyu/annotation/scotti-annotation/results/ncrna_v1/07_methods_evidence_20261203
+```
+
+Run from this post-mt directory, or use the collector's absolute path. The output
+must be new. `verify_methods_fixture.py` exercises synthetic data only. The collector
+has not yet been reported as run against the real server outputs. Direct upload
+from the assistant was blocked by SSH authentication; no server update is claimed.

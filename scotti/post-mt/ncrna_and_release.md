@@ -88,3 +88,48 @@ See [release files and validation](../release_v1.0.md). Builders under
 The fixture tests use synthetic data; the publication fixture stubs external
 GenomeTools/nuclear-size checks locally, while the real server publisher runs
 those checks against the actual data.
+
+## Filtering interpretation and Methods update (2026-12-03)
+
+The two species currently have different ncRNA selection policies. Neither
+policy by itself validates functional RNA genes. The published cotti component
+remains 344 high-confidence tRNA precursor loci plus 3,337 Rfam homology
+candidates (3,681 total).
+
+- **tRNA:** cotti used the official EukHighConfidenceFilter on the corrected
+  score-breakdown output, including pseudogene and score-based filtering and
+  exclusion of four isotype mismatches. The recorded solidus workflow excluded
+  pseudogenes and isotype mismatches, retaining 352 loci. Its use of the full
+  official high-confidence filter has not been established by that script.
+- **rRNA:** solidus used family-specific genomic-length cutoffs; cotti required
+  included, nontruncated matches with at least 80% model-span coverage and
+  resolved overlaps. Neither rule proves functional status or full transcript
+  completeness. Cotti did not apply the solidus absolute-length cutoffs.
+- **Other ncRNAs:** solidus retained candidates with less than 50% repeat
+  overlap and excluded its hammerhead-ribozyme candidate. Cotti audited repeat
+  overlap without deleting candidates. Repeat association alone is not sufficient
+  to establish that a predicted locus is nonfunctional.
+
+For reporting the existing releases, describe both sets as predicted ncRNA
+loci/candidates and retain their distinct Methods. Do not interpret 1,149 versus
+3,681 as evidence of functional ncRNA expansion. If a direct ncRNA copy-number
+comparison is undertaken, build a separately versioned analysis using matched
+prediction/database settings, the same tRNA high-confidence workflow, and
+consistent Rfam family, coverage and overlap rules. Record repeat context and
+confidence flags. This is a proposed comparative analysis, not a completed
+re-filtering or a requirement to replace the selected release.
+
+The [Methods draft](Methods_ncRNA.txt) records tRNAscan-SE 2.0.12 for cotti.
+Cotti's Infernal and Rfam versions remain unconfirmed in the available local
+record and must not be copied from solidus. The new evidence collector reads
+original cmscan metadata and version-related log/database provenance lines,
+checks GFF3 totals and Rfam family counts against the saved summary, and reports
+composition. A current executable version or model count cannot establish the
+historical database release. Detailed cotti category totals beyond 344 + 3,337
+are pending that evidence extraction.
+
+Local synthetic tests passed for tRNA export, Rfam selection and overlap handling,
+repeat-context auditing, and the new Methods collector. They do not substitute
+for validation of the actual server outputs. No scans, filtering, release
+replacement or comparative-input changes were performed for this documentation
+update.

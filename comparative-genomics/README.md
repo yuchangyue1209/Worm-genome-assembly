@@ -727,3 +727,32 @@ set without duplicating S_cotti, validates its frozen baseline checksum, and
 refuses to reuse an existing run. Do not rerun either entry point merely to
 synchronize code. These safeguards have synthetic regression coverage in
 `scripts/test_entrypoint_safety.py` (66 tests across the full local suite).
+
+## Focal genome species identity (ND1)
+
+`scripts/39_species_identity_nd1.sh` checks whether the sculpin-derived focal
+genome (`S_cotti` in this repository) is *S. cotti* or the North American
+sculpin lineage of Heins et al. 2024. It downloads ND1 references from NCBI
+(KT326911/12 *S. cotti*; OR902521–OR902597 Heins et al.; S. solidus/S. pungitii
+mitogenomes; *Spirometra erinaceieuropaei* outgroup), BLASTs them against the
+release mitochondrial contig, extracts focal ND1 from the MITOS GFF, and builds
+an IQ-TREE tree. It never modifies the release and refuses an existing `OUT`.
+
+```bash
+conda activate phylo
+bash /work/cyu/Schistocephalus_comparative_genomics/comparative-genomics/scripts/39_species_identity_nd1.sh
+# or: OUT=/path/to/new_dir THREADS=8 bash .../39_species_identity_nd1.sh
+```
+
+Outputs in `08_species_id/nd1_identity_v1/`: `blast/focal_vs_refs.tsv`,
+`blast/focal_vs_heins_by_host.tsv`, `tree/nd1_tree.treefile`,
+`tree/group_pdistance.tsv`, `refs/heins2024_hosts.tsv`, `run.log` and input
+checksums. Megablast misses the ~20%-divergent stickleback-host sequences, so
+the Heins search uses `-task blastn`.
+
+## Completed uniform eleven-species secretome run
+
+See [SECRETOME_UNIFORM11.md](SECRETOME_UNIFORM11.md) for the completed server
+run, audited counts, current runner, and non-destructive summary export.
+Use this record in preference to the earlier standalone integration helpers
+for this completed run. Do not rerun predictions to rename summary columns.

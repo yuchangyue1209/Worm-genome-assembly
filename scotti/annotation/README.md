@@ -83,3 +83,5 @@ The background cestode species retain their public structural annotations and
 receive standardized QC and functional annotation in `comparative-genomics/`.
 Optional future model repair or NCBI submission does not invalidate the
 documented v1.0 baseline.
+
+BRAKER3 launch and completion check: [../BRAKER3.md](../BRAKER3.md).

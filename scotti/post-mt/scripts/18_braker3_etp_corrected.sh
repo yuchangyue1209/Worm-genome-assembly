@@ -3,6 +3,11 @@
 # This script does not install packages or remove historical failed runs.
 source "$(dirname "$0")/00_config.sh"
 RUN="$ANNO/results/braker3_etp_v1_retry2"
+# This is the successful 2026-10-31 launch configuration, not a resume command.
+[[ ! -e "$RUN" ]] || {
+ echo "Existing historical run: $RUN. Use 18b_braker3_check_completed.sh to inspect it." >&2
+ exit 1
+}
 export AUGUSTUS_CONFIG_PATH="$ANNO/config/augustus_scotti_v1"
 export GENEMARK_PATH=/work/cyu/annotation/software/GeneMark-ETP/bin
 export PROTHINT_PATH="$GENEMARK_PATH/gmes/ProtHint/bin"

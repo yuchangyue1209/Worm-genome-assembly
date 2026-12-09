@@ -168,3 +168,14 @@ cotti overwrote the staged `T_multiceps.faa` because of a shell local-variable
 expansion bug, leaving ten actual inputs. It must not be used for trees or
 orthogroup comparisons. The corrected script stages into `without32_v2` and
 validates 11 files, sequence counts, and hashes before launching OrthoFinder.
+
+## ncRNA Methods documentation updated (2026-12-03)
+
+The filtering differences between solidus and cotti are now documented in
+[ncrna_and_release.md](ncrna_and_release.md#filtering-interpretation-and-methods-update-2026-12-03).
+The selected cotti component remains 3,681 predicted loci (344 tRNAs + 3,337
+Rfam candidates); no repeat-context-based deletions were applied. A Methods
+draft and read-only provenance/composition collector were added. Infernal and
+Rfam versions for the historical cotti scan remain pending original-run evidence.
+The collector has passed local synthetic checks but has not been confirmed run
+on the server. The code package upload still requires authenticated SSH.
