@@ -1,6 +1,6 @@
 # Comparative genomics analysis status
 
-Updated 4 December 2026, America/Chicago. This is a record of supplied server
+Updated 15 December 2026, America/Chicago. This is a record of supplied server
 results and locally inspected files, not a new server audit. Code available,
 output present, and analysis validated are different states. The local update
 does not submit jobs, replace releases, or modify previous result directories.
@@ -26,7 +26,14 @@ does not submit jobs, replace releases, or modify previous result directories.
 | SignalP / DeepTMHMM2 / secretome / MEROPS | Uniform eleven-species run completed; unique-ID/category counts audited | See SECRETOME_UNIFORM11.md; promotion not reported |
 | Focal genome species identity | Mito ND1 99.5% to Heins 2024 Alaskan sculpin lineage, 89% to S. cotti (C. gobio) | Settle organism name before NCBI; run script 39 for ND1 tree |
 | CAFE loss TBLASTN validation | Script 38 completed 4 Dec 2026; 13/186 ancestral losses undetected in both genomes | Build Table S5; copy script 38 into repo |
-| dN/dS / branch-site / family trees / microsynteny | No completed analysis documented here | Define validated inputs; reference-guided scaffold order is not independent synteny evidence |
+| Uniform eleven-species eggNOG | Rerun with uniform strict parameters (`eggnog_other9_uniform_v1`), all eleven species now matched | Annotation changed for 61 of 237 Table S4 families; use v3, not v2 |
+| Three-branch GO/KEGG enrichment | Rerun on the uniform annotation (`three_branch_enrichment_allspecies_v3b`); no term significant at FDR < 0.05 (minimum BH 0.072) | The eight ancestral-contraction GO terms of the mixed-parameter v2 run did not survive; `_v3` is a failed partial run and should be renamed |
+| Table S4 (CAFE families) | v3 built on the uniform annotation (237 rows) and formatted for the supplement | TBLASTN columns removed; v2 superseded |
+| Expanded-family audit and gene trees | Script 41 reported length, tandem clustering, repeat overlap and RNA depth for the eight Fig. 3a families; trees inferred for all eight | OG0000546 and the three cotti families hold partial or near-identical copies; report Fig. 3 with that caveat |
+| Figure 3 and Supplementary Figures 3, 4 | Composite Fig. 3 (heatmap, OG0001042 tree, CRAL-TRIO subtree), 92-sequence CRAL-TRIO tree, eleven-species secretome figure produced locally | Supplementary figure numbering not yet fixed against the manuscript |
+| Pairwise dN/dS | Completed 15 December 2026 for the focal pair and three reference pairs (yn00; scripts 43-45). S. solidus-S. cotti median omega 0.232 over 6,163 genes, against 0.228 Spirometra-S. proliferum, 0.288 T. solium-T. multiceps, 0.330 E. multilocularis-E. granulosus | 36 genes with omega > 1, but their median dS is 0.038 and median length 204 codons; 18 remain after requiring dS >= 0.02 and >= 200 codons. Annotation and enrichment not yet run |
+| Branch-site and branch-model dN/dS | Input sets extracted only: 3,699 one-to-one orthogroups for the four-species set, 720 for the six-species sensitivity set | codeml not yet run |
+| Family trees / microsynteny | No completed analysis documented here | Reference-guided scaffold order is not independent synteny evidence |
 
 ## Selected inputs and version boundaries
 

@@ -82,10 +82,35 @@ comparative-genomics/
     32_plot_cafe5_tree_pies.py
     35_audit_d_latus_exons_readonly_v1.py
     36_audit_comparative_outputs_readonly.py
+    37_audit_species_specific_candidates_v1.py
+    38_validate_family_losses_tblastn_v1.py
+    39_species_identity_nd1.sh
+    40_plot_nd1_tree.py
+    41_audit_expanded_families_v1.py
+    42_expanded_family_trees_v1.sh
+    43_dnds_extract_orthologs_v1.py
+    44_dnds_pairwise_yn00_v1.py
+    45_plot_dnds_pairwise.py
+    46_build_cafe_family_table_v3.py
+    47_format_table_s4_xlsx.py
+    plot_fig3a_expanded_families_v2.py
+    plot_fig3b_OG0001042_tree.py
+    plot_fig3_CRALTRIO_subtree.py
+    plot_fig3_composite.py
+    plot_figS3_CRALTRIO_full_tree.py
+    plot_figS4_secretome.py
     audit_final_busco_inputs.py
     run_missing_genome_busco.py
     verify_missing_genome_runner.py
 ```
+
+Scripts 41-47 and the `plot_fig*` scripts were added for the gene-family,
+gene-tree, secretome and dN/dS figures of the current manuscript draft. They take
+input paths as arguments or resolve them from the standardized layout rather than
+sourcing `common.sh`, and each refuses to overwrite an existing output directory or
+file. Script 42 runs MAFFT and IQ-TREE over the per-family FASTA files that script 41
+writes. The CAFE family-table builder is numbered 39 on the server, which collides with
+`39_species_identity_nd1.sh` here; it is filed as script 46 in this repository.
 
 Copy the configuration and edit paths for the server:
 
@@ -93,6 +118,30 @@ Copy the configuration and edit paths for the server:
 cp comparative-genomics/config.example.sh \
    comparative-genomics/config.sh
 ```
+
+### dN/dS workflow
+
+```bash
+# 1. one-to-one orthologues and their CDS, for the focal pair, three reference
+#    pairs and the four- and six-species branch-site sets
+python3 scripts/43_dnds_extract_orthologs_v1.py \
+    --cds S_solidus=09_dnds_inputs/Ssolidus_cds.all_isoforms.v1.0.fa \
+    --out 09_dnds/01_orthologs_v1
+
+# 2. MAFFT -> PAL2NAL -> yn00 per pair (environment dnds_paml)
+for s in A_sol_cot A_spir_spro A_emul_egra A_tsol_tmul; do
+    python3 scripts/44_dnds_pairwise_yn00_v1.py \
+        --set-dir 09_dnds/01_orthologs_v1/"${s}" \
+        --out 09_dnds/02_yn00_v1/"${s}" --threads 16
+done
+
+# 3. distributions, filtered table and omega > 1 candidates
+python3 scripts/45_plot_dnds_pairwise.py <dir with yn00_<set>.tsv>
+```
+
+Script 43 translates every CDS and compares it with the OrthoFinder input protein,
+and writes an orthogroup only when all of its members match. Script 45 keeps genes
+with at least 100 aligned codons and dS between 0.01 and 2.
 
 Scripts use the standardized project layout:
 
