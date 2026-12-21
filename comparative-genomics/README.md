@@ -93,6 +93,20 @@ comparative-genomics/
     45_plot_dnds_pairwise.py
     46_build_cafe_family_table_v3.py
     47_format_table_s4_xlsx.py
+    48_dnds_branch_models_v1.py
+    49_annotate_dnds_candidates_v1.py
+    50_dnds_hyphy_absrel_v1.py
+    51_gene_family_loss_v2.py
+    52_tier1_loss_annotate_v1.py
+    54_tier1_artefact_screen_v1.py
+    57_repeat_family_summary_v1.py
+    58_alignment_window_screen_v2.py
+    59_combined_repeat_library.sh
+    60_compare_repeat_content.py
+    61_two_method_psg_v1.py
+    62_go_enrichment_v1.py
+    63_format_tables_s5_s7_xlsx.py
+    lib_dnds_common.py
     plot_fig3a_expanded_families_v2.py
     plot_fig3b_OG0001042_tree.py
     plot_fig3_CRALTRIO_subtree.py
@@ -111,6 +125,16 @@ sourcing `common.sh`, and each refuses to overwrite an existing output directory
 file. Script 42 runs MAFFT and IQ-TREE over the per-family FASTA files that script 41
 writes. The CAFE family-table builder is numbered 39 on the server, which collides with
 `39_species_identity_nd1.sh` here; it is filed as script 46 in this repository.
+
+Scripts 48-63 cover the branch-site selection analysis, the gene-family loss
+screen, the combined-library repeat comparison and the supplementary tables.
+Numbers 53, 55 and 56 are intentionally absent: they were pathway-presence,
+synteny and pathway-completeness checks whose results are not reported, and the
+loss chain they belonged to is summarised in `CURRENT_STATUS.md`. Only the final
+version of each script is kept (51 v2, 58 v2); the superseded first versions
+differed in the criteria recorded in each file's docstring. Scripts 61-63 share
+`lib_dnds_common.py`, which carries a hypergeometric tail and Benjamini-Hochberg
+in the standard library, since the analysis machine has no SciPy.
 
 Copy the configuration and edit paths for the server:
 
@@ -142,6 +166,67 @@ python3 scripts/45_plot_dnds_pairwise.py <dir with yn00_<set>.tsv>
 Script 43 translates every CDS and compares it with the OrthoFinder input protein,
 and writes an orthogroup only when all of its members match. Script 45 keeps genes
 with at least 100 aligned codons and dS between 0.01 and 2.
+
+### Branch-site selection and its artefact screen
+
+```bash
+# 1. codeml branch-site model A and HyPhy aBSREL, four-species sets
+python3 scripts/48_dnds_branch_models_v1.py --set-dir 09_dnds/01_orthologs_v1/B4 \
+    --out 09_dnds/03_codeml_B4 --threads 16
+python3 scripts/50_dnds_hyphy_absrel_v1.py --set-dir 09_dnds/01_orthologs_v1/B4 \
+    --out 09_dnds/04_hyphy_B4 --threads 16
+
+# 2. flag alignments with an unalignable stretch in the foreground species
+python3 scripts/58_alignment_window_screen_v2.py
+
+# 3. intersect the two methods, subtract the flagged alignments
+python3 scripts/61_two_method_psg_v1.py 09_dnds -o 09_dnds/05_two_method_v1
+
+# 4. GO enrichment: pairwise fastest 10%, and the retained PSG sets
+python3 scripts/62_go_enrichment_v1.py 09_dnds \
+    05_functional_annotation/eggnog_all11_uniform_links \
+    --psg-dir 09_dnds/05_two_method_v1 -o 09_dnds/06_go_v1
+```
+
+Script 61 documents two failure modes that silently changed earlier counts: a
+Benjamini-Hochberg value of exactly 0 dropped by a truthiness test, and eggNOG
+annotations keyed by protein identifier alone when both Schistocephalus
+annotations use the same `g####.t1` namespace. Both are fixed there and in 63.
+Script 62 scans every GO term with BH correction rather than testing a
+pre-selected term, because a single term's uncorrected P moves with the
+annotation rule.
+
+### Gene-family loss
+
+```bash
+python3 scripts/51_gene_family_loss_v2.py \
+    <OrthoFinder>/Orthogroups/Orthogroups.GeneCount.tsv -o 10_gene_family_loss/v1
+python3 scripts/52_tier1_loss_annotate_v1.py
+python3 scripts/54_tier1_artefact_screen_v1.py
+```
+
+Ancestral presence is inferred phylogenetically (at least one other
+diphyllobothriidean and one cyclophyllidean), not by a species count. Script 54
+is the screen that matters: most tier-1 candidates have a same-named protein in
+both Schistocephalus proteomes filed under a different orthogroup, so they are
+clustering artefacts rather than losses.
+
+### Repeat content with one combined library
+
+```bash
+bash scripts/59_combined_repeat_library.sh
+python3 scripts/60_compare_repeat_content.py \
+    12_repeats_combined/v1/out_Ssolidus_nuclear/Ssolidus_nuclear.fa.tbl \
+    12_repeats_combined/v1/out_Scotti_nuclear/Scotti_nuclear.fa.tbl
+python3 scripts/57_repeat_family_summary_v1.py <Ssol.out> <Scot.out> \
+    -o 12_repeats_combined/v1/family_summary
+```
+
+The per-species RepeatModeler libraries are not interchangeable, so the repeat
+statistics reported in the manuscript come from re-masking both assemblies with
+one combined, CD-HIT-reduced library. Script 57 shows why family-level
+attribution is not reported: the largest per-family differences come in pairs of
+opposite sign within a class.
 
 Scripts use the standardized project layout:
 

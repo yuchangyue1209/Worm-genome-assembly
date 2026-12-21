@@ -1,6 +1,6 @@
 # Comparative genomics analysis status
 
-Updated 15 December 2026, America/Chicago. This is a record of supplied server
+Updated 17 December 2026, America/Chicago. This is a record of supplied server
 results and locally inspected files, not a new server audit. Code available,
 output present, and analysis validated are different states. The local update
 does not submit jobs, replace releases, or modify previous result directories.
@@ -380,3 +380,145 @@ or category overlaps. S_proliferum has 207 classified plus one unclassified
 hit (208 unique). See [SECRETOME_UNIFORM11.md](SECRETOME_UNIFORM11.md).
 Local runner now exports explicit Classified_total and All_MEROPS_hits
 columns; server completed outputs and promotion status remain unchanged.
+
+## Repeat content re-masked with a combined library (2026-12-16)
+
+The two per-species RepeatModeler libraries are not interchangeable: the LTR
+structural search contributed 222 `ltr-` consensus sequences to the S. cotti
+library and none to the S. solidus one, where LTR_Retriever filtering returned
+no results. Both runs used `-LTRStruct`; only the outcome differed. The original
+per-species masking percentages are therefore not comparable between the two
+species, and the figures in the manuscript now come from re-masking both
+assemblies with one combined library (scripts 59, 60).
+
+Library: 1,372 consensi concatenated with species prefixes, reduced to 1,248 by
+`cd-hit-est -c 0.95 -n 10 -aS 0.8`. Both genomes re-masked in default mode.
+
+| | S. solidus | S. cotti | difference |
+|---|---:|---:|---:|
+| assembly | 846.27 Mb | 991.32 Mb | +145.05 |
+| masked | 596.16 Mb (70.45%) | 727.55 Mb (73.39%) | +131.39 |
+| non-repetitive | 250.1 Mb | 263.8 Mb | +13.66 |
+
+Repeats account for 90.6% of the assembly-size difference. LINEs occupy 405.0 Mb
+(47.9%) and 458.8 Mb (46.3%); L2/CR1/Rex plus RTE/Bov-B exceed 75% of the LINE
+content in each species and LTR elements are 3.4% and 3.6% of each assembly. Of
+the +131.4 Mb, unclassified repeats contribute +61.3 (47%), LINEs +53.8 (41%,
+L2/CR1/Rex +28.7), LTR +6.8, simple repeats +5.2 and DNA transposons +3.6.
+
+Family-level attribution is not reportable and script 57 records why: the five
+largest RTE/Bov-B families differ individually by +28.07, -25.92, -15.65, +6.75
+and +4.99 Mb, summing to -1.75 Mb. The combined library still holds one
+consensus per species for many elements and RepeatMasker assigns each locus to
+whichever scores best. The two independent groupings (the `.tbl` classes and the
+per-hit `class/family` field) agree at class level, which cross-validates the
+class-level numbers above. **Table S1 row 22 still carries the old 68.64 / 72.13
+and must be changed to 70.45 / 73.39**; the other nine species are `n.a.` there,
+so no cross-species inconsistency arises.
+
+The masked assemblies used for gene prediction were NOT replaced.
+
+## Branch-site selection, corrected counts (2026-12-16)
+
+Two errors in the earlier intersection are fixed in script 61 and recorded here
+because both produced plausible wrong numbers rather than failures.
+
+1. A truthiness test of the form `(value or 9) < 0.05` dropped every gene whose
+   aBSREL BH was exactly 0, which are the most significant results. 14 S. solidus
+   and 17 S. cotti genes are affected. The previously reported 65 / 71 reproduces
+   exactly under the bug, so the original analysis carried it too.
+2. eggNOG annotations keyed by protein identifier alone cross-attributed between
+   the two species, both of which use BRAKER `g####.t1` identifiers. One string,
+   `g8942.t1`, is a focal protein in both. Everything is now keyed by
+   (species, protein); true annotation coverage of the PSG set is 110/167.
+
+Corrected, over 3,699 four-species sets:
+
+| | codeml | aBSREL | both | expected | fold | flagged | retained |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| S. solidus | 100 | 89 | 79 | 2.41 | 33x | 13 | 66 |
+| S. cotti | 94 | 97 | 88 | 2.46 | 36x | 16 | 72 |
+
+Only one orthogroup (OG0004233) is selected in both foregrounds.
+
+The alignment window screen (script 58 v2) flags 13 (0.35%) and 18 (0.49%) of
+all alignments but 13/79 (16.5%) and 16/88 (18.2%) of the two-method PSGs, a 47x
+and 37x over-representation; all 13 flagged S. solidus alignments are PSGs, and
+the most significant hits by P value are all flagged, several with codeml
+omega2 at the optimiser bound of 999. This is the strongest quantitative result
+of the selection analysis and belongs in the Methods or Results as a caveat.
+
+Screen v1 used a stricter identity definition and flagged 197/239 alignments
+(5.3%/6.5%); v2 computes identity only over columns where both sequences carry a
+residue and requires 20 residues per window, which is the version used.
+
+## Selection enrichment (pairwise verified 2026-12-21)
+
+From the comparative-genomics directory, set D to the directory containing
+yn00_A_*.tsv and functional_annotations; OUT must be a new directory.
+`python3 scripts/62_go_enrichment_v1.py "$D" "$D/functional_annotations" -o "$OUT"`
+
+Retain Status=ok, >=100 aligned codons, 0.01 <= dS <= 2 and finite omega.
+Rank by decreasing yn00 omega (input order for ties); select round(0.10 * N)
+before restricting both sets to Seq1 proteins with eggNOG GO terms.
+Test each term present in >=5 annotated background proteins, including terms
+absent from the foreground, by one-sided hypergeometric test. Apply BH
+separately per pair. Fold = (k/n)/(K/N), background includes foreground.
+
+| pair (first species provides GO) | eligible / top | annotated background / top | terms | BH < 0.05 |
+|---|---:|---:|---:|---|
+| S. solidus - S. cotti | 6163 / 616 | 3774 / 203 | 8027 | GO:0003700 2.50x; GO:0000981 2.68x; both BH=0.0067 |
+| Spirometra sp. Aus1 - Sparganum proliferum | 4718 / 472 | 2786 / 156 | 6909 | none (min BH 0.684) |
+| E. multilocularis - E. granulosus | 5858 / 586 | 3539 / 163 | 7761 | none (min BH 1.000) |
+| T. solium - T. multiceps | 4256 / 426 | 2810 / 162 | 6957 | none (min BH 0.203) |
+
+Supersedes the 2.43x / 2.53x summary. The previous cross-pair S. solidus
+annotation claim is not used: Seq1 identifiers alone do not map other
+species to S. solidus orthologues.
+
+### Historical branch-site analysis (2026-12-16; not rerun here)
+
+The retained branch-site sets (66 / 72) show no GO enrichment (smallest BH 0.571
+and 0.262); only 37/66 and 39/72 carry GO terms. The two analyses therefore
+answer different questions, and the apparent convergence between the pairwise
+transcription-factor signal and the lineage-specific candidate list is partly
+circular: the candidate filter requires focal omega above the 75th percentile,
+the same quantity the pairwise enrichment ranks on.
+
+Lineage-specific candidates re-derived on the corrected sets: **7, not 9**.
+RAD51C 0.577, TRMT10B 0.522, OG0005222 0.495, GALE 0.447, POLR2F 0.952, C1D
+0.589, HINFP 0.470. TXNRD1 (0.380) and eif5a2 (0.356) fall below the focal 75th
+percentile boundary of 0.354. All have omega < 1. eggNOG gives no preferred name
+for OG0005222; the "TAFII31" label in earlier notes is not from the annotation.
+
+## Gene-family loss (2026-12-16)
+
+Phylogenetically polarised counts from 16,583 orthogroups (script 51 v2): 771
+lenient / 282 strict absent from both Schistocephalus, 521/418 S. cotti only,
+170/149 S. solidus only. The S. cotti excess of 351 matches the annotation gap
+(missing protein BUSCO 16.7% versus 12.6%; 4.1% x 9,796 is about 400).
+
+Stratified by other diphyllobothriideans present: 1 -> 384, 2 -> 232, 3 -> 125,
+4 -> 30. Seventeen orthogroups are present in all nine other cestodes.
+
+Script 54's artefact screen: 10 of the 11 that carry a gene name have a
+same-named protein in both Schistocephalus proteomes under a different
+orthogroup (SLC6A7, PCLO, SERINC5, DNAH10, NVL, DNAH1, HCN3, ERBB2, ssl-1,
+HMG-CoA reductase). Six carry no gene name and are not assessable. Only TALDO1
+passed, and a miniprot follow-up placed the nine queries with no S. solidus hit
+at a single S. cotti locus on the 1.8 Mb unplaced contig `ptg000390l`, whose 12
+genes all lack S. solidus orthologues and which Spirometra proteins hit at
+0.93-0.96 identity. The contig's origin was not pursued. KEGG pathway
+completeness showed no metabolic pathway reduced in Schistocephalus. This chain
+is reported in the manuscript as one sentence inside the CAFE paragraph, with
+the 17 orthogroups and their verdicts in Table S5.
+
+## Scripts and tables added (2026-12-17)
+
+Scripts 48-63 and `lib_dnds_common.py` are now in `scripts/`; see README for the
+workflows. Supplementary tables in the figures/tables folder: S5 (17 rows), S6
+(renamed from the former S5), S7 (167 rows, 138 retained). Species names inside
+table cells use openpyxl rich text so that only the name is italicised; all
+seven title rows are bold. Two items left as they are and noted: Table S4's
+footnote italicises `D. latus` but not the abbreviation key `D. lat`, and Table
+S1 row 2 uses whole-cell italics rather than rich text.
