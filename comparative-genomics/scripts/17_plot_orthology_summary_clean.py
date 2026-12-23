@@ -267,8 +267,8 @@ def main():
         species: ("#008C7A" if species in cyclophyllidea else "#8B4F83")
         for species in all_species
     }
-    colours["S_cotti"] = "#DF8500"
-    colours["S_solidus"] = "#C9443B"
+    colours["S_cotti"] = "#D4650F"
+    colours["S_solidus"] = "#1A6FB5"
 
     leaves = [node for node in walk(root) if not node.children]
     order = [node.name for node in leaves]

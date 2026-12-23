@@ -138,23 +138,12 @@ def main():
     # a: heatmap
     axa = fig.add_axes([0.17, 0.57, 0.80, 0.38])
     panel_heatmap(axa, A.read_counts(a.table))
-    # b: OG0001042 tree + RNA bars
+    # b: OG0001042 tree
     tb = B.parse(a.tree_b.read_text())
     dip = {x for x in B.tips(tb) if x.split("|")[0] in ("S_solidus", "S_cotti", "S_proliferum", "Spirometra_Aus1")}
     tb = B.reroot(tb, dip)
-    axb = fig.add_axes([0.0, 0.03, 0.40, 0.44])
+    axb = fig.add_axes([0.0, 0.03, 0.52, 0.44])
     leaves, ntip = draw_tree(axb, tb, label_room=4.0)
-    axr = fig.add_axes([0.42, 0.03, 0.09, 0.44])
-    for name, y in leaves:
-        pid = name.split("|", 1)[1]
-        if pid in B.RNA:
-            axr.barh(y, B.RNA[pid], height=0.6, left=1, color=SOL if name.startswith("S_solidus") else COT)
-    axr.set_xscale("log"); axr.set_xlim(1, 1e5); axr.set_ylim(ntip - 0.4, -0.6)
-    axr.set_xticks([1e1, 1e3, 1e5]); axr.set_xticklabels(["10", "1k", "100k"], fontsize=FS_SMALL - 0.5)
-    axr.set_xlabel("RNA-seq depth", fontsize=FS_SMALL)
-    axr.tick_params(axis="y", left=False, labelleft=False)
-    for s in ("top", "right", "left"):
-        axr.spines[s].set_visible(False)
     # c: CRAL-TRIO clade
     tc = C.parse(a.tree_c.read_text())
     sub = C.smallest_clade(tc, C.OG1937 | {"H_microstoma|HmN_003004950"})

@@ -26,8 +26,8 @@ LABELS = dict(zip(TIP_ORDER, ["E. granulosus", "E. multilocularis", "T. multicep
                             "H. microstoma", "S. cotti", "S. solidus", "Spirometra sp. Aus1"]))
 # Okabe-Ito blue/vermillion, with a neutral background category.
 # Keep +/- and named legend entries: meaning must not depend on color alone.
-COLORS = {"Expanded": "#0072B2", "Contracted": "#D55E00", "Unchanged": "#D9D9D9"}
-PALETTE_SOURCE = "https://jfly.uni-koeln.de/color/"
+COLORS = {"Expanded": "#1B7837", "Contracted": "#762A83", "Unchanged": "#D9D9D9"}
+PALETTE_SOURCE = "https://colorbrewer2.org/#type=diverging&scheme=PRGn"
 
 
 @dataclass(eq=False)
@@ -511,7 +511,7 @@ def main():
         time_axis="supplied screening time tree; no independent age validation or confidence intervals"), indent=2)+"\n")
     (args.out/"interpretation_notes.txt").write_text(
         "Blue/vermillion/light-gray pies: expanded/contracted/unchanged families on the incoming branch.\n"
-        "Red-green color-vision-friendly palette: Okabe-Ito blue #0072B2 and vermillion #D55E00, with neutral #D9D9D9. Signed +/- counts and named legend entries provide redundant encoding. Focal species are bold black.\n"
+        "Color-vision-friendly diverging palette: ColorBrewer PRGn green #1B7837 and purple #762A83, with neutral #D9D9D9. Blue and orange are reserved across figures for S. solidus and S. cotti, so direction of change is encoded in a different hue pair. Signed +/- counts and named legend entries provide redundant encoding. Focal species are bold black.\n"
         "All pies use the displayed family subset as denominator. An absent family with no copy change is included as unchanged.\n"
         "Numbers count families with positive/negative reconstructed changes, not total gene copies gained/lost.\n"
         "Default: all reconstructed families, without significance filtering. No branch posterior is used as a p-value.\n"

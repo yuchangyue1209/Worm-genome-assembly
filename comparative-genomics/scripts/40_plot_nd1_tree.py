@@ -35,7 +35,7 @@ ap.add_argument("--aln", required=True)
 ap.add_argument("--hosts", required=True)
 ap.add_argument("--out", default="FigS1_ND1_tree.pdf", help=".pdf, .svg or .png")
 ap.add_argument("--focal", default="Schistocephalus_BC_Casper", help="tip name of this study's genome")
-ap.add_argument("--focal-label", default="This study (British Columbia, C. asper)")
+ap.add_argument("--focal-label", default="This study (shared haplotype)")
 ap.add_argument("--outgroup-prefix", default="QB314685", help="accession prefix of the outgroup tip")
 ap.add_argument("--outgroup-label", default="Dibothriocephalus sp.")
 ap.add_argument("--font-scale", type=float, default=1.5, help="multiply all text sizes (1 = 7-9 pt)")
@@ -222,7 +222,7 @@ def it(text):
 # ---------------------------------------------------------------- figure
 plt.rcParams.update({"font.size": FS(8), "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
                      "savefig.dpi": 400, "savefig.bbox": "tight"})
-C = {"NA": "#D55E00", "cotti": "#0072B2", "sol": "#7F7F7F", "pun": "#A6A6A6", "line": "0.2"}
+C = {"NA": "#D55E00", "cotti": "#595959", "sol": "#7F7F7F", "pun": "#A6A6A6", "line": "0.2"}
 # hosts in panel b: filled vs open black circles, so they are not confused with the lineage colours of panel a
 HOST_STYLE = {"Cottus aleuticus": dict(color="black", edgecolor="black"),
               "Cottus cognatus": dict(facecolor="white", edgecolor="black", linewidth=0.9)}
@@ -255,7 +255,7 @@ for u in (sculpin, stick, og_leaf, node["NA"], node["cotti"], node["sol"], node[
     draw_edge(axa, u, ny, xa)
 labels = {
     "NA": ("North American sculpin lineage", False,
-           f"Alaska ({it('C. aleuticus')}, {it('C. cognatus')}; n = {len(groups['NA']) - 1}) + this study"),
+           f"Alaska ({it('C. aleuticus')}, {it('C. cognatus')}; n = {len(groups['NA']) - 1}) + this study ({it('S. cotti')})"),
     "cotti": ("S. cotti", True, f"{it('C. gobio')}, Europe (n = {len(groups['cotti'])})"),
     "sol": ("S. solidus", True, ("this study + " if a.own_solidus in seqs else "")
             + f"reference mitogenomes + stickleback-host worms (n = {len(groups['sol'])})"),
